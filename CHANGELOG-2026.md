@@ -8,6 +8,16 @@ of the original DVDdb application while making it useful again on a
 modern PHP/MySQL host and extending it to manage the physical DVD-R
 album collection.
 
+## 2026-12-31
+### Fixed
+- Resolved an issue preventing searches for hyphenated movie titles.
+
+### Improved
+- Added case-insensitive partial keyword matching.
+- Improved support for short search terms.
+- Updated printable search results to use the same matching logic.
+
+## 2026-09-07
 ## PHP 8.x compatibility foundation
 
 The project was first brought forward from its legacy PHP implementation
