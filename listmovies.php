@@ -67,14 +67,16 @@ if (!saneempty($_GET["media"] ?? "")) {
 	$where.=" and movie.mediaid = ".intval($_GET["media"]);
 	$url=addpar($url, "media=".intval($_GET["media"]));
 }
-if (!saneempty($_GET["s"] ?? "")) {
-	$filter[]="<B>Search for:</B> ".greatescape($_GET["s"]);
-	if (intval($config["mysqlversion"])>=4.0) {
-		$where.=" and match(movie.title) against (\"".greatescape($_GET["s"])."\" IN BOOLEAN MODE)";
-	} else {
-		$where.=" and match(movie.title) against (\"".greatescape($_GET["s"])."\")";
+if (isset($_GET["s"]) && is_string($_GET["s"]) && trim($_GET["s"]) !== "") {
+	$searchText = trim($_GET["s"]);
+	$filter[] = "<B>Search for:</B> ".htmlspecialchars($searchText, ENT_QUOTES | ENT_SUBSTITUTE);
+	// Match every literal keyword, including short words such as WALL-E's E.
+	$terms = preg_split('/[\\s-]+/', $searchText, -1, PREG_SPLIT_NO_EMPTY);
+	if (!$terms) $terms = array($searchText);
+	foreach (array_unique($terms) as $term) {
+		$where .= " and locate(lower('".greatescape($term)."'), lower(movie.title)) > 0";
 	}
-	$url=addpar($url, "s=".str_replace(" ","+",htmlspecialchars($_GET["s"])));
+	$url = addpar($url, "s=".urlencode($searchText));
 }
 
 $printurl="print.php".$url;
